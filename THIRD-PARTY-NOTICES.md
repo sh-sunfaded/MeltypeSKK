@@ -1,4 +1,4 @@
-# サードパーティー通知
+successfully downloaded text file (SHA: 0fd9b829a1745e8cd8119133500eeaf053ec8c1e)# サードパーティー通知
 
 Meltype のソースコード (このリポジトリ) には、次のものを除いて他者の著作物は含まれていません。
 
@@ -58,6 +58,8 @@ MeltypeSKK は [Meltype](https://github.com/yksr-melt/Meltype) のフォーク�
 - UI Automation、IMM32、Text Services Framework
 
 ## 辞書
+
+注: ここで挙げる JMdict 由来の派生データに適用される CC BY-SA 4.0 は、Creative Commons により GPLv3 と一方向に互換 (compatible) とされています (https://creativecommons.org/share-your-work/licensing-considerations/compatible-licenses/)。したがって、帰属表示をこのファイルに維持した上で、GPL-3.0-or-later である本プロジェクトに同梱できます。これは GPLv3 と互換でないライセンス (CC BY-SA 3.0 以前など) とは扱いが異なり、そのようなものは同梱せずダウンロード案内のみとします。(2026-12-14 Meltype SKK フォークで確認)
 
 ### 英訳の候補 (dictionaries/tables/translations.txt)
 
