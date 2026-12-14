@@ -60,6 +60,9 @@ internal sealed class ImeSessionState
     // ---- SKK 方式の入力 (SessionParts.Skk があるときだけ使う) ----
     public readonly SkkComposition Skk = new();
 
+    // SKK マーカー設定時、マークなしの q で切り替えたかなの形 (true なら新しい未確定を全角カタカナで始める)
+    public bool SkkKatakana;
+
     public long UserDictionaryCheckedMs;
 
     /// <summary>
