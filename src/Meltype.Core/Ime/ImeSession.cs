@@ -211,6 +211,13 @@ internal static class ImeSession
             return PassThrough(state, env);
         }
         if (InputModes.HandleKey(state, env, key, vk, field, before) is { } mode) return mode;
+        // SKK マーカー (設定「SKK: システム辞書」) では、▽ の外の素の q を ひらがな⇄カタカナ の切替キーにする (SKK の q と同じ)
+        if (env.Parts.Skk != null && !Direct(state) && settings.Enabled && !state.Skk.Active && vk == 'Q' && key is { Ch: 'q', Ctrl: false, Alt: false, Command: false, Shift: false })
+        {
+            state.SkkKatakana = !state.SkkKatakana;
+            if (!IsComposing(state)) return Consumed;
+            // 未確定中はそのまま下の ComposeKey へ (FormKeys の q で今の未確定の形を切り替える)
+        }
         // SKK マーカー (設定「SKK: システム辞書」): ▽/▼ の入力中か、▽ を始める大文字キーのときだけ SKK 側で受ける。
         // マークしていない入力は Meltype の通常の入力 (変換ボックス・定型文・自動判定) がそのまま主役。
         if (env.Parts.Skk is { } skk && !Direct(state) && settings.Enabled && (state.Skk.Active || StartsSkkMark(key)))
@@ -397,6 +404,7 @@ internal static class ImeSession
             Deadline = lateResults ? Deadline.Expired : Deadline.Unbounded,
             Time = env.Parts.Time,
             Shown = state.ShownView,
+            SkkKanaMode = state.SkkKatakana ? DisplayMode.Katakana : null,
             Context = () => CompositionContext.ContextOf(state.Composition, composition),
         };
         return composition;
