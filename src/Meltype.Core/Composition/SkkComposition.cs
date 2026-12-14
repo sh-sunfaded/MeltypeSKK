@@ -26,7 +26,7 @@ internal sealed record SkkEnv(SkkEngine Engine, RomajiDetector Romaji, bool Lear
 }
 
 /// <summary>
-/// SKK 方式の入力 (設定「SKK: システム辞書」を指定したとき、日本語の入力はすべてここで受ける)。入力欄ごとに 1 つ持つ。
+/// SKK 方式のマーカー入力 (設定「SKK: システム辞書」を指定したとき、▽/▼ でマークした範囲をここで受ける。マークしていない入力は ImeSession が通常の変換に回す)。入力欄ごとに 1 つ持つ。
 /// <list type="bullet">
 /// <item>■ (確定入力): 小文字のローマ字はかなにしてすぐ確定する。大文字で ▽ を始める (Q は読みを打たずに ▽ だけを始める)。
 /// q でひらがなとカタカナを切り替え、l で英字 (キーをそのままアプリに通す。Ctrl+J でひらがなに戻る) にする。</item>
