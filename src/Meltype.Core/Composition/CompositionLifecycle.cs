@@ -130,7 +130,7 @@ internal static class CompositionLifecycle
             Text = new CompositionTextState
             {
                 // 設定「英字を主に入力」: 判定せず、打った英字のまま見せる (issue #839)
-                Mode = env.Settings.EnglishFirstInput && !kana ? DisplayMode.HalfWidthAlphanumeric : DisplayMode.Auto,
+                Mode = env.SkkKanaMode ?? (env.Settings.EnglishFirstInput && !kana ? DisplayMode.HalfWidthAlphanumeric : DisplayMode.Auto),
                 Options = new InputOptions(kana, env.Settings.EnglishMentions, env.SlashAtStart, symbols, OpenQuotes.Before(env.Context().PrecedingText, symbols)),
             },
             Learning = LearningRecord.Of(env.PrivateField || privateInput),
