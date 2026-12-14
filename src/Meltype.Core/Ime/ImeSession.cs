@@ -217,8 +217,8 @@ internal static class ImeSession
         {
             // ▽ を始めるときに Meltype の未確定があれば先に確定する (二重未確定を防ぐ)
             var pending = !state.Skk.Active && CompositionController.IsComposing(state.Composition) ? CommitPending(state, env) : null;
-            var result = PressSkk(state, env, skk, key, vk);
-            return pending is null ? result : result with { Commits = [.. pending.Commits, .. result.Commits] };
+            var skkResult = PressSkk(state, env, skk, key, vk);
+            return pending is null ? skkResult : skkResult with { Commits = [.. pending.Commits, .. skkResult.Commits] };
         }
         if (!IsComposing(state) && !key.Ctrl && !key.Alt && !key.Command && SnippetInput.Snippet(state, env, vk, key, field?.Before, settings, lastSnippet) is { } snippet) return snippet;
         if (PassesCharacter(state, env, key) is { } passed) return passed;
