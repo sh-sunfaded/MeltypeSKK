@@ -28,6 +28,10 @@ internal static class FormKeys
                 // ひらがな / カタカナ キー: 押すたびに ひらがな ⇔ カタカナ (漢字・英字の状態からは、まずひらがな)
                 CompositionLifecycle.StopConverting(state, WithMode(scene, input.Text.Mode == DisplayMode.Hiragana && scene is CompositionScene.Typing ? DisplayMode.Katakana : DisplayMode.Hiragana) with { ModeByKey = true });
                 return true;
+            case 'Q' when env.Settings.SkkSystemDictionary.Length > 0:
+                // SKK マーカー設定時の q: 今の未確定の形を ひらがな⇄全角カタカナ で切り替える
+                CompositionLifecycle.StopConverting(state, WithMode(scene, input.Text.Mode == DisplayMode.Katakana ? DisplayMode.Hiragana : DisplayMode.Katakana) with { ModeByKey = true });
+                return true;
             case VirtualKeys.F6: CompositionLifecycle.StopConverting(state, WithMode(scene, DisplayMode.Hiragana) with { ModeByKey = true }); return true;
             case VirtualKeys.F7: CompositionLifecycle.StopConverting(state, WithMode(scene, DisplayMode.Katakana) with { ModeByKey = true }); return true;
             case VirtualKeys.F8: CompositionLifecycle.StopConverting(state, WithMode(scene, DisplayMode.HalfWidthKatakana) with { ModeByKey = true }); return true;
