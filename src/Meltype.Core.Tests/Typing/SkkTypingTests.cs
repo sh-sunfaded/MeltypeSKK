@@ -313,11 +313,12 @@ public sealed class SkkTypingTests : IDisposable
     // ---- q (カタカナ)・l (英字) ----
 
     [Fact]
-    public void マークなしのqはSKKのモード切替にならずMeltypeの入力になる()
+    public void マークなしのqはかなの形の切替になる()
     {
-        var (committed, last) = Type("q");
-        Assert.Equal("", committed);
-        Assert.False(last.View!.Text.StartsWith("▽"));
+        var q = _session.HandleKey('Q', 'q', false, false, false, false);
+        Assert.True(q.Consumed);
+        Assert.Empty(q.Commits);
+        Assert.Null(q.View);
     }
 
     [Fact]
