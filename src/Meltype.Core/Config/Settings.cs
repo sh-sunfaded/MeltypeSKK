@@ -334,7 +334,7 @@ public sealed class Settings
     public string ZenzaiModelPath { get; set; } = "";
 
     [Category("変換"), DisplayName("SKK: システム辞書"),
-     Description("SKK-JISYO.L などの SKK 辞書ファイルの場所。指定すると日本語の入力を SKK 方式 (▽ / ▼) にします。空なら使いません。変更は再起動後に反映します。")]
+     Description("SKK-JISYO.L などの SKK 辞書ファイルの場所。指定すると、大文字キーで ▽ マークを付けて変換する範囲を厳密に指定できます (マークした範囲は SKK 辞書を優先し、無ければ Mozc の候補)。マークしていない入力は通常の Meltype の変換のままです。空なら ▽ マークを使いません。変更は再起動後に反映します。")]
     public string SkkSystemDictionary { get; set; } = "";
 
     [Category("変換"), DisplayName("SKK: Zenzai で候補を並び替える"),
