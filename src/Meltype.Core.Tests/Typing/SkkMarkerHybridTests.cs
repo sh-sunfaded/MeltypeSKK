@@ -77,7 +77,7 @@ public sealed class SkkMarkerHybridTests : IDisposable
         var (committed, last) = Type("kanji");
         Assert.Equal("", committed);
         Assert.Equal("かんじ", last.View!.Text);
-        Assert.False(last.View!.Text.StartsWith('▽'));
+        Assert.False(last.View!.Text.StartsWith("▽"));
     }
 
     [Fact]
@@ -104,13 +104,13 @@ public sealed class SkkMarkerHybridTests : IDisposable
     }
 
     [Fact]
-    public void ▽を確定するとその後はマークなしのMeltype入力に戻る()
+    public void マーク範囲を確定するとその後はマークなしのMeltype入力に戻る()
     {
         Type("Kanji ");
         Press(VirtualKeys.Return);
         var (committed, last) = Type("ka");
         Assert.Equal("", committed);
         Assert.Equal("か", last.View!.Text);
-        Assert.False(last.View!.Text.StartsWith('▽'));
+        Assert.False(last.View!.Text.StartsWith("▽"));
     }
 }
