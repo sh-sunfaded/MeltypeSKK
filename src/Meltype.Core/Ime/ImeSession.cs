@@ -411,6 +411,7 @@ internal static class ImeSession
             Time = env.Parts.Time,
             Shown = state.ShownView,
             SkkKanaMode = state.SkkKatakana ? DisplayMode.Katakana : null,
+            SkkMarker = env.Parts.Skk != null,
             Context = () => CompositionContext.ContextOf(state.Composition, composition),
         };
         return composition;
