@@ -214,7 +214,12 @@ internal static class ImeSession
         // SKK マーカー (設定「SKK: システム辞書」): ▽/▼ の入力中か、▽ を始める大文字キーのときだけ SKK 側で受ける。
         // マークしていない入力は Meltype の通常の入力 (変換ボックス・定型文・自動判定) がそのまま主役。
         if (env.Parts.Skk is { } skk && !Direct(state) && settings.Enabled && (state.Skk.Active || StartsSkkMark(key)))
-            return PressSkk(state, env, skk, key, vk);
+        {
+            // ▽ を始めるときに Meltype の未確定があれば先に確定する (二重未確定を防ぐ)
+            var pending = !state.Skk.Active && CompositionController.IsComposing(state.Composition) ? CommitPending(state, env) : null;
+            var result = PressSkk(state, env, skk, key, vk);
+            return pending is null ? result : result with { Commits = [.. pending.Commits, .. result.Commits] };
+        }
         if (!IsComposing(state) && !key.Ctrl && !key.Alt && !key.Command && SnippetInput.Snippet(state, env, vk, key, field?.Before, settings, lastSnippet) is { } snippet) return snippet;
         if (PassesCharacter(state, env, key) is { } passed) return passed;
         var result = ComposeKey(state, env, vk, KeyPosition(vk, key, settings), key.Ch > 0 ? (char)key.Ch : null, key.Shift, key.Ctrl, key.Alt, key.Command, key.ReleaseFollows, keyField: field,
