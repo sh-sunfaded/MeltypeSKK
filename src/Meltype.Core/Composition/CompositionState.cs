@@ -26,6 +26,9 @@ internal sealed record CompositionEnv(CompositionDetector Detector, ConversionSe
     /// <summary>フロントが入力中の文節の候補も出すか。</summary>
     public bool ShowTypingCandidates { get; init; }
 
+    /// <summary>SKK マーカー設定時に q で切り替えた、新しく始める未確定のかなの形 (null なら自動判定)。</summary>
+    public DisplayMode? SkkKanaMode { get; init; }
+
     /// <summary>前の出来事までに出した表示 (隠したら null)。表示を作り直さない出来事は、この表示を返す。持つのはホスト (<see cref="Ime.ImeSessionState.ShownView"/>)。</summary>
     public CompositionView? Shown { get; init; }
 
