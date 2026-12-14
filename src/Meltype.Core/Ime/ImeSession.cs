@@ -211,8 +211,10 @@ internal static class ImeSession
             return PassThrough(state, env);
         }
         if (InputModes.HandleKey(state, env, key, vk, field, before) is { } mode) return mode;
-        // SKK 方式 (設定「SKK: システム辞書」) なら、日本語の入力はすべて SKK で受ける (変換ボックス・定型文・自動判定は使わない)
-        if (env.Parts.Skk is { } skk && !Direct(state) && settings.Enabled) return PressSkk(state, env, skk, key, vk);
+        // SKK マーカー (設定「SKK: システム辞書」): ▽/▼ の入力中か、▽ を始める大文字キーのときだけ SKK 側で受ける。
+        // マークしていない入力は Meltype の通常の入力 (変換ボックス・定型文・自動判定) がそのまま主役。
+        if (env.Parts.Skk is { } skk && !Direct(state) && settings.Enabled && (state.Skk.Active || StartsSkkMark(key)))
+            return PressSkk(state, env, skk, key, vk);
         if (!IsComposing(state) && !key.Ctrl && !key.Alt && !key.Command && SnippetInput.Snippet(state, env, vk, key, field?.Before, settings, lastSnippet) is { } snippet) return snippet;
         if (PassesCharacter(state, env, key) is { } passed) return passed;
         var result = ComposeKey(state, env, vk, KeyPosition(vk, key, settings), key.Ch > 0 ? (char)key.Ch : null, key.Shift, key.Ctrl, key.Alt, key.Command, key.ReleaseFollows, keyField: field,
@@ -228,6 +230,9 @@ internal static class ImeSession
         if (key.Text is { Length: > 0 } || key.Ch >= 0x10000 || key.Ch != 0 && !Rune.IsValid(key.Ch)) return state.Skk.Commit(SkkInput(state, env, skk), consumed: false);
         return state.Skk.Press(SkkInput(state, env, skk), vk, key.Ch > 0 ? (char)key.Ch : null, key.Ctrl, key.Alt, key.Command);
     }
+
+    /// <summary>▽ (見出し) を始めるキーか。大文字の英字 (Q は読みを打たずに ▽ だけを始める)。修飾キー付きは対象外。</summary>
+    private static bool StartsSkkMark(ImeKey key) => !key.Ctrl && !key.Alt && !key.Command && key.Ch is >= 'A' and <= 'Z';
 
     /// <summary>
     /// SKK 方式の入力に渡すもの。確定した候補を覚えるかは、設定の学習と学習を求めない入力欄で決める。
