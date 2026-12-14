@@ -96,7 +96,7 @@ public sealed class SkkTypingTests : IDisposable
     {
         var (committed, last) = Type("nihongo");
         Assert.Equal("", committed);
-        Assert.Equal("にほんご", last.View!.Text);
+        Assert.Equal("日本語", last.View!.Text);   // ライブ変換で未確定のまま変換表示
     }
 
     [Fact]
