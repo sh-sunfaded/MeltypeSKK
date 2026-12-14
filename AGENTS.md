@@ -35,6 +35,8 @@
 
 `CompositionController` はイベントの入口だけを担当し、キー・変換・確定・表示を別の class に分離する。
 
+SKK 方式 (このフォーク MeltypeSKK で足したもの) は、設定「SKK: システム辞書」(`Settings.SkkSystemDictionary`) を指定したときだけ使う。辞書・送り仮名・数値変換・学習は `src/Meltype.Skk` (Core に依存しない。テストは `src/Meltype.Skk.Tests`)、▽ / ▼ のキー操作は Core の `src/Meltype.Core/Composition/SkkComposition.cs` が担当し、`ImeSession` が日本語の入力のキーをそこへ渡す。
+
 ## 暗黙知
 
 - Mac・Linux 版の Core は NativeAOT で動作し、テストは JIT で動作する。reflection に依存するコードはテストが通っても配布版で動作しないので、JSON はソース生成の `JsonSerializerContext` (`CoreJsonContext` など) で読み書きする。

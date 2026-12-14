@@ -198,6 +198,9 @@ internal sealed record SessionParts(CompositionDetector Detector, ConversionServ
     /// <summary>英数状態で打ち始めた英字がローマ字 (日本語) かの判定 (打った英字, もう続きが無いか, 入力欄のアプリの設定)。null なら判定しない。</summary>
     public Func<string, bool, Settings, Verdict>? ClassifyDirect { get; init; }
 
+    /// <summary>SKK 方式の変換 (設定「SKK: システム辞書」)。null なら SKK 方式を使わない。</summary>
+    public Meltype.Skk.SkkEngine? Skk { get; init; }
+
     /// <summary>漢字かな交じりの文の読み (再変換)。分からなければ null を返す。</summary>
     public Func<string, string?> ReadingOf { get; init; } = _ => null;
 

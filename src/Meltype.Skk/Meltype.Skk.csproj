@@ -3,8 +3,8 @@
     SPDX-License-Identifier: GPL-3.0-or-later
     Copyright (C) 2026 MeltypeSKK Contributors
 
-    SKK方式の変換機構 (SKK辞書・送り仮名変換・学習) を担うライブラリ。
-    Meltype.Core の変換制御層から参照する。
+    SKK方式の変換機構 (SKK辞書・送り仮名変換・数値変換・学習) を担うライブラリ。
+    Meltype.Core の変換制御層 (Composition/SkkComposition.cs) から参照する。Core には依存しない。
   -->
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -15,8 +15,10 @@
     <Product>Meltype SKK</Product>
     <Authors>MeltypeSKK Contributors</Authors>
     <Copyright>Copyright (C) 2026 MeltypeSKK Contributors. GPL-3.0-or-later</Copyright>
+    <!-- Meltype.Core と一緒に NativeAOT で発行するので、リフレクションを使わないことを確かめる -->
+    <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Meltype.Core\Meltype.Core.csproj" />
+    <InternalsVisibleTo Include="Meltype.Skk.Tests" />
   </ItemGroup>
 </Project>

@@ -211,6 +211,8 @@ internal static class ImeSession
             return PassThrough(state, env);
         }
         if (InputModes.HandleKey(state, env, key, vk, field, before) is { } mode) return mode;
+        // SKK 方式 (設定「SKK: システム辞書」) なら、日本語の入力はすべて SKK で受ける (変換ボックス・定型文・自動判定は使わない)
+        if (env.Parts.Skk is { } skk && !Direct(state) && settings.Enabled) return PressSkk(state, env, skk, key, vk);
         if (!IsComposing(state) && !key.Ctrl && !key.Alt && !key.Command && SnippetInput.Snippet(state, env, vk, key, field?.Before, settings, lastSnippet) is { } snippet) return snippet;
         if (PassesCharacter(state, env, key) is { } passed) return passed;
         var result = ComposeKey(state, env, vk, KeyPosition(vk, key, settings), key.Ch > 0 ? (char)key.Ch : null, key.Shift, key.Ctrl, key.Alt, key.Command, key.ReleaseFollows, keyField: field,
@@ -219,6 +221,16 @@ internal static class ImeSession
         if (!result.Consumed && !VirtualKeys.IsModifier(vk)) CodeLines.CaretMoved(state, vk, key.Ctrl);
         return result;
     }
+
+    /// <summary>SKK 方式でキーを 1 つ処理する (<see cref="SkkComposition"/>)。複数のスカラーの文字・補助面の文字は、未確定のものを確定してから通す。</summary>
+    private static SessionResult PressSkk(ImeSessionState state, ImeEnv env, Meltype.Skk.SkkEngine skk, ImeKey key, int vk)
+    {
+        if (key.Text is { Length: > 0 } || key.Ch >= 0x10000 || key.Ch != 0 && !Rune.IsValid(key.Ch)) return state.Skk.Commit(skk, env.Parts.Detector.Romaji, SkkLearns(state, env), consumed: false);
+        return state.Skk.Press(skk, env.Parts.Detector.Romaji, vk, key.Ch > 0 ? (char)key.Ch : null, key.Ctrl, key.Alt, key.Command, SkkLearns(state, env));
+    }
+
+    /// <summary>SKK で確定した候補を覚えるか (設定の学習と、学習を求めない入力欄)。</summary>
+    private static bool SkkLearns(ImeSessionState state, ImeEnv env) => env.App.LearningEnabled && !ImeFields.ForbidsLearning(state.Field);
 
     /// <summary>変換ボックスに入れずに、未確定の内容を確定してからアプリに通す文字 (複数のスカラーの文字・結合文字・補助面の文字) と不正な文字。ほかの文字なら null。</summary>
     private static SessionResult? PassesCharacter(ImeSessionState state, ImeEnv env, ImeKey key)
@@ -370,7 +382,7 @@ internal static class ImeSession
     public static bool CanDeleteSurrounding(ImeSessionState state) => state.Field?.CanRemove ?? true;
 
     /// <summary>変換ボックスに何か入っているか。</summary>
-    public static bool IsComposing(ImeSessionState state) => CompositionController.IsComposing(state.Composition);
+    public static bool IsComposing(ImeSessionState state) => CompositionController.IsComposing(state.Composition) || state.Skk.Active;
 
     /// <summary>変換して候補を選んでいるか。</summary>
     public static bool IsConverting(ImeSessionState state) => CompositionController.IsConverting(state.Composition);
@@ -487,6 +499,7 @@ internal static class ImeSession
     /// <summary>フォーカスが外れたときなど。未確定の内容をそのまま確定する。</summary>
     public static SessionResult CommitPending(ImeSessionState state, ImeEnv env)
     {
+        if (state.Skk.Active && env.Parts.Skk is { } skk) return state.Skk.Commit(skk, env.Parts.Detector.Romaji, SkkLearns(state, env));
         var result = Call(state, Env(state, env), c => CompositionController.CommitPending(state.Composition, c));
         CompositionController.ResetContext(state.Composition);
         return result;
@@ -495,6 +508,7 @@ internal static class ImeSession
     internal static void CancelPending(ImeSessionState state)
     {
         CompositionController.CancelPending(state.Composition);
+        state.Skk.Clear();
         state.ShownView = null;
         state.Code = null;
     }
@@ -520,13 +534,14 @@ internal static class ImeSession
 
     private static SessionResult CommitForPassThrough(ImeSessionState state, ImeEnv env, bool preserveLatinRaw, bool preserveText)
     {
+        if (state.Skk.Active && env.Parts.Skk is { } skk) return state.Skk.Commit(skk, env.Parts.Detector.Romaji, SkkLearns(state, env), consumed: false);
         var result = Call(state, Env(state, env), c => CompositionController.CommitPending(state.Composition, c, consumed: false, preserveLatinRaw, preserveText));
         CompositionController.ResetContext(state.Composition);
         return result;
     }
 
     /// <summary>入力の内容を変えない出来事 (フォーカス・キャレットの知らせなど) の結果。表示は今のまま (変換中ならその表示)。</summary>
-    public static SessionResult Unchanged(ImeSessionState state, ImeEnv env) => Call(state, Env(state, env), c => CompositionController.Current(state.Composition, c));
+    public static SessionResult Unchanged(ImeSessionState state, ImeEnv env) => state.Skk.Active ? new(false, [], state.Skk.View()) : Call(state, Env(state, env), c => CompositionController.Current(state.Composition, c));
 
     /// <summary>背景の変換の結果が届いたとき (変換エンジンの ResultReady を入力スレッドに移して呼ぶ)。表示が変わらないなら null (入力していない・候補を開いている)。</summary>
     public static SessionResult? RefreshConversion(ImeSessionState state, ImeEnv env) => Call(state, Env(state, env), c => CompositionController.RefreshConversion(state.Composition, c));

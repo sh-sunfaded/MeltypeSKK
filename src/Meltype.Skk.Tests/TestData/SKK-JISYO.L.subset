@@ -1,0 +1,54 @@
+;; -*- mode: fundamental; coding: euc-jp -*-
+;; SPDX-License-Identifier: GPL-2.0-or-later
+;;
+;; MeltypeSKK のゴールデンテスト用に SKK-JISYO.L から選んだ見出しの行 (行の中身は元のまま。順番は元の辞書と同じ区切り)。
+;; 元: https://github.com/skk-dev/dict の SKK-JISYO.L (2026-12-14 取得、SHA-256 c791f578d1b4040fce282db29bc22b2cc7ea46f83e269fab2e0fa779e2967e40)
+;; ライセンス: GPL-2.0-or-later (元の辞書の表記のまま、下に写す)。MeltypeSKK (GPL-3.0-or-later) と一緒に配れる。
+;;
+;; Large size dictionary for SKK system
+;; Copyright (C) 1988-1995, 1997, 1999-2014
+;;
+;; Masahiko Sato <masahiko@kuis.kyoto-u.ac.jp>
+;; Hironobu Takahashi <takahasi@tiny.or.jp>,
+;; Masahiro Doteguchi, Miki Inooka,
+;; Yukiyoshi Kameyama <kameyama@kuis.kyoto-u.ac.jp>,
+;; Akihiko Sasaki, Dai Ando, Junichi Okukawa,
+;; Katsushi Sato and Nobuhiro Yamagishi
+;; NAKAJIMA Mikio <minakaji@osaka.email.ne.jp>
+;; MITA Yuusuke <clefs@mail.goo.ne.jp>
+;; SKK Development Team <skk@ring.gr.jp>
+;;
+;; This dictionary is free software; you can redistribute it and/or
+;; modify it under the terms of the GNU General Public License as
+;; published by the Free Software Foundation; either version 2, or
+;; (at your option) any later version.
+;;
+;; This dictionary is distributed in the hope that it will be useful,
+;; but WITHOUT ANY WARRANTY; without even the implied warranty of
+;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+;; General Public License for more details.
+;;
+;; okuri-ari entries.
+おおk /大/多/夛;「多」の異体字/
+かk /書/掛/欠/駆;駆け足/賭;(bet) 金を賭ける/掻;痒いところを掻く/描;絵を描く NB:「えがk」と同形/画;線を画く/架;橋を架ける/駈;「駆」の旧字(人名用漢字)/翔;空を翔ける/斯;-く(も)/懸;命を懸ける/繋;(ひもでつなぐ)/闕;≒欠ける/舁;駕籠を舁く/畫;「画」の旧字/缺;「欠」の旧字/驅;旧字/
+あt /当/宛/充/会;人と会う/合;(一致) 話が合う/有;(⇔無)時間が有る/在;(⇔不在)眼前に在る/遭;(偶然、特によくないことにあう) 事故に遭う/逢;(人と|運命的にあう) 巡り逢う/該/當;「当」の旧字/會;「会」の旧字/遇;≒遭う/
+はしr /走/迸;(にげる)/奔;(急いではしる)/赱;「走」の異体字/
+いk /行/生;(字義:芽が出る)/活;(字義:水が流れる)「特技が活きる」/逝;(die) 祖父が逝く/往;(前進) 荒野を往く/射/居/鋳;金物を鋳る/将;兵を将る/率;≒将る/鑄;「鋳」の旧字(人名用漢字)/良/好/善/可/
+みr /見/観;(字義:みわたす)/視;(字義:じっとみる)/診;(diagnose) 患者を診る/看;(nurse) 病母を看る/觀;「観」の旧字/
+;; okuri-nasi entries.
+# /#1/#3/#2/＃;number/#0/#8/#4/#5/
+#えん /#1円/#0円/#8円/#3円/#0えん/#2円/
+#ねん /#1年/#0年/#3年/#2年/
+#がつ /#0月/#1月/#3月/#2月/
+#にち /#1日/#0日/#3日/#2日/
+#じ /#0時/#1時/#2時/#0次/#3次/#1次/#3時/#0字/#3字/#1字/#2字/#2次/#3児/#1児/#0児/#2児/#3寺/#1寺/#0寺/#2寺/
+#かい /#1回/#0回/#1階/#0階/#2階/#3回/#1Ｆ/#3階/#2回/
+#ばん /#3晩/#1番/#0番/#2番/#3番/#1晩/#0晩/#2晩/
+12 /十二/トウェルブ/トウェルヴ/twelve/
+かんじ /漢字/幹事;manager/監事;inspector/感じ/寛治;年号(1087-1094)/莞爾;にっこり。「-と笑う」/完爾;人名/完治;かんち/官寺;⇔私寺/換字/冠辞;枕言葉/完児;人名/
+きしゃ /記者/汽車/貴社/帰社/喜捨;寄付/騎射;馬上で弓を射ること. 武芸の一/
+はし /橋/端/箸/梯;梯子/觜;(くちばし)/枦;?/走;動詞語幹?/
+にほん /日本/二本/
+せんせい /先生/先制/宣誓/専制/占星/専政;†専制政治/潜勢;latent.「-力」/陝西;地名,中国の省/
+こうこう /高校/航行/孝行/煌々;(きらきら光る)「星が-と輝く」/後攻/口腔/坑口/港口/工高;[略語]工業高校/皓々;(白く明るい)「月色-」/皎々;≒皓々/耿々;(明るい)「灯が-と輝く」/後行/後考/膏肓;病-に入る/硬鋼;hard steel/後項;⇔前項/鉱坑/浩浩;(broad)「-たる大海」/硬膏/交媾/鉤校/
+しんぶん /新聞/

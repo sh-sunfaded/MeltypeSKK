@@ -4,7 +4,7 @@
     Copyright (C) 2026 MeltypeSKK Contributors
 
     Meltype.Skk のテスト (Windows 以外でも動く)。
-    TestData/ の辞書は自作の小さなもの (GPL-3.0-or-later)。SKK-JISYO.L などの配布辞書は同梱しない。
+    TestData/SKK-JISYO.test は自作の小さな辞書 (GPL-3.0-or-later)。TestData/SKK-JISYO.L.subset は SKK-JISYO.L から選んだ行 (GPL-2.0-or-later、ゴールデンテスト用)。
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
