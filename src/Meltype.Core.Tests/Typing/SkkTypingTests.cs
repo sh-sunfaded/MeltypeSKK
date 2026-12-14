@@ -92,11 +92,11 @@ public sealed class SkkTypingTests : IDisposable
     private SessionResult Press(int vk, bool control = false, char? ch = null) => _session.HandleKey(vk, ch, false, control, false, false);
 
     [Fact]
-    public void 確定入力_小文字のローマ字はすぐかなで確定する()
+    public void マークなしの小文字入力はSKKで確定されずMeltypeの未確定になる()
     {
         var (committed, last) = Type("nihongo");
-        Assert.Equal("にほんご", committed);
-        Assert.Null(last.View);
+        Assert.Equal("", committed);
+        Assert.Equal("にほんご", last.View!.Text);
     }
 
     [Fact]
@@ -313,14 +313,11 @@ public sealed class SkkTypingTests : IDisposable
     // ---- q (カタカナ)・l (英字) ----
 
     [Fact]
-    public void qでカタカナとひらがなを切り替える()
+    public void マークなしのqはSKKのモード切替にならずMeltypeの入力になる()
     {
-        var (katakana, shown) = Type("qkanaQ");
-        Assert.Equal("カナ", katakana);
-        Assert.Equal("▽", shown.View!.Text);
-        Press(VirtualKeys.Escape);
-        var (hiragana, _) = Type("qkana");
-        Assert.Equal("かな", hiragana);
+        var (committed, last) = Type("q");
+        Assert.Equal("", committed);
+        Assert.False(last.View!.Text.StartsWith("▽"));
     }
 
     [Fact]
@@ -330,43 +327,35 @@ public sealed class SkkTypingTests : IDisposable
         Assert.Equal("カナ", committed);
         Assert.Null(last.View);
 
-        Type("q");
         var (_, midasi) = Type("Kana");
-        Assert.Equal("▽カナ", midasi.View!.Text);
+        Assert.Equal("▽かな", midasi.View!.Text);
         var (back, _) = Type("q");
-        Assert.Equal("かな", back);
+        Assert.Equal("カナ", back);
     }
 
     [Fact]
-    public void カタカナでも変換は辞書のまま_見出しのEnterはカタカナで確定する()
+    public void 見出しのEnterは読みをそのまま確定する()
     {
-        Type("q");
         var (_, henkan) = Type("Kanji ");
         Assert.Equal("▼漢字", henkan.View!.Text);
         Press(VirtualKeys.Escape);
-        Assert.Equal("カンジ", Assert.Single(Press(VirtualKeys.Return).Commits).Text);
+        Assert.Equal("かんじ", Assert.Single(Press(VirtualKeys.Return).Commits).Text);
     }
 
     [Fact]
-    public void lで英字にし_キーをアプリに通し_CtrlJでひらがなに戻る()
+    public void マークなしのlはSKKの英字モードにならずMeltypeの入力になる()
     {
-        Type("l");
-        var a = _session.HandleKey('A', 'a', false, false, false, false);
-        Assert.False(a.Consumed);
-        Assert.Null(a.View);
-        Assert.False(_session.HandleKey(VirtualKeys.Space, ' ', false, false, false, false).Consumed);
-
-        Assert.True(Press('J', control: true, ch: 'j').Consumed);
-        var (committed, _) = Type("ka");
-        Assert.Equal("か", committed);
+        var (committed, last) = Type("l");
+        Assert.Equal("", committed);
+        Assert.False(last.View!.Text.StartsWith("▽"));
     }
 
     [Fact]
-    public void 見出しでlを押すと_読みを確定して英字にする()
+    public void 見出しでlを押すと_読みを確定し_その後はMeltypeの入力に戻る()
     {
         var (committed, _) = Type("Kanal");
         Assert.Equal("かな", committed);
-        Assert.False(_session.HandleKey('K', 'k', false, false, false, false).Consumed);
+        Assert.True(_session.HandleKey('K', 'k', false, false, false, false).Consumed);
     }
 
     [Fact]
