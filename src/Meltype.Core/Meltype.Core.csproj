@@ -27,6 +27,10 @@
     <EmbeddedResource Include="..\..\native\mozc\src\data\rules\*.def" LogicalName="Meltype.mozc.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
+    <!-- SKK 方式の辞書と変換 (MeltypeSKK。Composition/SkkComposition.cs から呼ぶ) -->
+    <ProjectReference Include="..\Meltype.Skk\Meltype.Skk.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Google.Protobuf" Version="3.36.2" />
     <PackageReference Include="Grpc.Tools" Version="2.86.0" PrivateAssets="all" />
   </ItemGroup>

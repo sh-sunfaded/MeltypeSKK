@@ -3,5 +3,9 @@
 
 namespace Meltype.Skk;
 
-/// <summary>SKK辞書の候補1件。本文と注釈 (；以降) を分けて保持する。</summary>
-public sealed record Candidate(string Text, string? Annotation);
+/// <summary>
+/// 変換候補。Text は候補の本文、Annotation は辞書の「;」より後ろの注釈 (無ければ null)。
+/// Template は数値変換した候補の、置き換える前の辞書の本文 (例: 「#3円」)。数値変換していなければ null。
+/// 学習するときは Template の方をユーザー辞書に書く (DDSKK と同じく「#えん /#3円/」の形で覚える)。
+/// </summary>
+public sealed record Candidate(string Text, string? Annotation, string? Template = null);

@@ -87,6 +87,7 @@ public sealed class MeltypeRuntime : IDisposable
         UserDictionary = new UserDictionary(Path.Combine(dataDirectory, "userdict.txt"), importDirectory: _userDirectory);
         Snippets = new SnippetStore(Path.Combine(dataDirectory, "snippets.json"));
         _directEngine = new(() => ScoreEngine.CreateDefault(() => Settings.Current, _userDirectory));
+        _skk = LoadSkk(Settings.Current.SkkSystemDictionary, Path.Combine(dataDirectory, SkkUserDictionaryFileName));
         if (nowPlaying) _nowPlaying = NowPlayingSource.Create(() => Settings.Current.NowPlayingCandidates);
         _settingsCheck = _time.CreateTimer(_ =>
         {
@@ -291,6 +292,7 @@ public sealed class MeltypeRuntime : IDisposable
             NowPlaying = () => _nowPlaying?.Read(),
             Corrected = corrected,
             Time = _time,
+            Skk = _skk,
         };
     }
 
@@ -304,9 +306,41 @@ public sealed class MeltypeRuntime : IDisposable
         if (services.Languages is { } memory) memory.IsReadableRomaji ??= LanguageMemory.ReadableBy(detector.Romaji);
     }
 
+    /// <summary>SKK 方式で学習した候補を書くユーザー辞書 (データフォルダーの中。SKK の辞書の書式)。</summary>
+    public const string SkkUserDictionaryFileName = "skk-user-jisyo.txt";
+
+    private readonly Skk.SkkEngine? _skk;
+
+    /// <summary>
+    /// 設定「SKK: システム辞書」の辞書とユーザー辞書を読み込む。辞書を指定していないか、読めなければ null (SKK 方式を使わない)。
+    /// SKK-JISYO.L の読み込みは 1 秒かからないので、起動時に 1 回だけ読む (入力のスレッドでは読まない)。
+    /// </summary>
+    internal static Skk.SkkEngine? LoadSkk(string systemDictionary, string userDictionary)
+    {
+        if (systemDictionary.Length == 0) return null;
+        try
+        {
+            return new Skk.SkkEngine(Skk.SkkDictionary.Load(systemDictionary), Skk.SkkUserDictionary.Load(userDictionary));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            Log.Warn($"SKK の辞書を読めませんでした: {e.Message}");
+            return null;
+        }
+    }
+
     public void Dispose()
     {
         _settingsCheck.Dispose();
+        // SKK で覚えた候補の追記が終わるのを待つ
+        try
+        {
+            _skk?.FlushUserDictionary().Wait(TimeSpan.FromSeconds(2));
+        }
+        catch (AggregateException e)
+        {
+            Log.Warn($"SKK のユーザー辞書に書けませんでした: {e.InnerException?.Message}");
+        }
         _nowPlaying?.Dispose();
         _keyCountSave?.Dispose();
         _keyCounter?.Save();

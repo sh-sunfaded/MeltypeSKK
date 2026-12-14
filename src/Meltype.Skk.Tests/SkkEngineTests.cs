@@ -48,4 +48,29 @@ public class SkkEngineTests
         Assert.Equal(["幹事", "感字", "漢字", "感じ", "監事"], Texts(engine.Convert("かんじ")));
         Assert.Equal([new Candidate("多", "ユーザー"), new Candidate("大", null)], engine.Convert("おお*き"));
     }
+
+    [Fact]
+    public void 数値変換_見出しの数字で候補の井桁を置き換える()
+    {
+        var engine = new SkkEngine(TestDictionaries.LoadUtf8("#えん /#0円/#3円;位取り/#9/"), new SkkUserDictionary());
+        Assert.Equal([new Candidate("1024円", null, "#0円"), new Candidate("千二十四円", "位取り", "#3円")], engine.Convert("1024えん"));
+    }
+
+    [Fact]
+    public void 学習_確定した候補を先頭にし_数値変換の候補は井桁の形で覚える()
+    {
+        var user = new SkkUserDictionary();
+        var engine = new SkkEngine(TestDictionaries.LoadUtf8(
+            ";; okuri-ari entries.",
+            "おおk /大/多/",
+            ";; okuri-nasi entries.",
+            "#えん /#0円/#3円/"), user);
+
+        Assert.True(engine.Learn("おお*き", engine.Convert("おお*き")[1]));
+        Assert.Equal(["多", "大"], Texts(engine.Convert("おお*く")));
+
+        Assert.True(engine.Learn("1024えん", engine.Convert("1024えん")[1]));
+        Assert.Equal(["#3円"], Texts(user.Lookup("#えん", okuriAri: false)));
+        Assert.Equal(["五円", "5円"], Texts(engine.Convert("5えん")));
+    }
 }

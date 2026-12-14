@@ -57,6 +57,9 @@ internal sealed class ImeSessionState
     // ---- 変換ボックスへの入力 (コードの行・/command・英数状態) ----
     public readonly CompositionState Composition = new();
 
+    // ---- SKK 方式の入力 (SessionParts.Skk があるときだけ使う) ----
+    public readonly SkkComposition Skk = new();
+
     public long UserDictionaryCheckedMs;
 
     /// <summary>

@@ -30,7 +30,14 @@ public sealed class SkkDictionary
     public static SkkDictionary Empty { get; } = new();
 
     /// <summary>辞書ファイルを読み込んで索引を作る。EUC-JP は UTF-8 へ変換してから読む。</summary>
-    public static SkkDictionary Load(string path) => Parse(Decode(File.ReadAllBytes(path)));
+    public static SkkDictionary Load(string path) => Parse(Read(path).Text);
+
+    /// <summary>辞書ファイルの文字列と、読めたエンコーディング (UTF-8 か EUC-JP)。ユーザー辞書は同じエンコーディングで追記する。</summary>
+    internal static (string Text, Encoding Encoding) Read(string path) => Decode(File.ReadAllBytes(path));
+
+    /// <summary>EUC-JP (51932)。プロセス全体へは登録せず、CodePages から直接取る。</summary>
+    internal static Encoding EucJp => CodePagesEncodingProvider.Instance.GetEncoding(EucJpCodePage)
+        ?? throw new InvalidOperationException("EUC-JP (51932) のエンコーディングが使えない");
 
     /// <summary>見出しの候補 (辞書の出現順)。無ければ空。</summary>
     public IReadOnlyList<Candidate> Lookup(string midasi, bool okuriAri) =>
@@ -42,19 +49,18 @@ public sealed class SkkDictionary
     /// EUC-JP の仮名・漢字の 2 バイト (0xA1〜0xFE の組) が、辞書 1 つ分すべて UTF-8 の並びとして正しくなることはまず無い。
     /// 先頭行の coding: を見ないのは、coding: の無いユーザー辞書もあり、判定の経路を 1 つにするため。
     /// </summary>
-    private static string Decode(byte[] bytes)
+    private static (string Text, Encoding Encoding) Decode(byte[] bytes)
     {
+        var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
         try
         {
-            return new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true).GetString(bytes);
+            return (utf8.GetString(bytes), utf8);
         }
         catch (DecoderFallbackException)
         {
             // Encoding.GetEncoding は登録済みのプロバイダーしか見ないので、CodePages から直接取る (プロセス全体への登録はしない)。
             // JIS X 0213 (EUC-JIS-2004) にだけある字は 51932 に無く、置換文字になる。
-            var eucJp = CodePagesEncodingProvider.Instance.GetEncoding(EucJpCodePage)
-                ?? throw new InvalidOperationException("EUC-JP (51932) のエンコーディングが使えない");
-            return eucJp.GetString(bytes);
+            return (EucJp.GetString(bytes), EucJp);
         }
     }
 
@@ -85,24 +91,33 @@ public sealed class SkkDictionary
     /// <summary>「見出し /候補1/候補2;注釈/」の 1 行を索引に足す。同じ見出しが 2 度出たら、後の行で増えた候補を末尾に足す。</summary>
     private static void AddEntry(Dictionary<string, List<Candidate>> index, string line)
     {
-        var separator = line.IndexOf(" /", StringComparison.Ordinal);
-        if (separator <= 0)
+        if (ParseLine(line) is not (var midasi, var entries))
         {
             return;
         }
-        var midasi = line[..separator];
         if (!index.TryGetValue(midasi, out var candidates))
         {
             candidates = [];
             index[midasi] = candidates;
         }
-        foreach (var candidate in ParseCandidates(line[(separator + 2)..]))
+        foreach (var candidate in entries)
         {
             if (!candidates.Exists(c => c.Text == candidate.Text))
             {
                 candidates.Add(candidate);
             }
         }
+    }
+
+    /// <summary>「見出し /候補1/候補2;注釈/」の 1 行を見出しと候補に分ける。コメント・空行・形の違う行は null。</summary>
+    internal static (string Midasi, IReadOnlyList<Candidate> Candidates)? ParseLine(string line)
+    {
+        var separator = line.IndexOf(" /", StringComparison.Ordinal);
+        if (line.StartsWith(';') || separator <= 0)
+        {
+            return null;
+        }
+        return (line[..separator], [.. ParseCandidates(line[(separator + 2)..])]);
     }
 
     /// <summary>

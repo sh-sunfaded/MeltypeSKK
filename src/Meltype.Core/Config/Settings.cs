@@ -333,6 +333,10 @@ public sealed class Settings
      Description("空なら同梱のもの。")]
     public string ZenzaiModelPath { get; set; } = "";
 
+    [Category("変換"), DisplayName("SKK: システム辞書"),
+     Description("SKK-JISYO.L などの SKK 辞書ファイルの場所。指定すると日本語の入力を SKK 方式 (▽ / ▼) にします。空なら使いません。変更は再起動後に反映します。")]
+    public string SkkSystemDictionary { get; set; } = "";
+
     [Category("便利変換"), DisplayName("リアルタイム敬語変換"),
      Description("例: りょうかい → 承知いたしました")]
     public bool KeigoMode { get; set; }
