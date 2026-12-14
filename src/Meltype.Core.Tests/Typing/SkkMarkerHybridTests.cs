@@ -81,6 +81,29 @@ public sealed class SkkMarkerHybridTests : IDisposable
     }
 
     [Fact]
+    public void マークなしのqでかなの形を全角カタカナに切り替える()
+    {
+        var q = _session.HandleKey('Q', 'q', false, false, false, false);
+        Assert.True(q.Consumed);
+        Assert.Empty(q.Commits);
+
+        var (_, kana) = Type("kana");
+        Assert.Equal("カナ", kana.View!.Text);
+        Assert.Equal("", kana.Committed);
+    }
+
+    [Fact]
+    public void 未確定中のqで今の表示の形を切り替える()
+    {
+        var (_, kana) = Type("kana");
+        Assert.Equal("かな", kana.View!.Text);
+        var (_, katakana) = Type("q");
+        Assert.Equal("カナ", katakana.View!.Text);
+        var (_, back) = Type("q");
+        Assert.Equal("かな", back.View!.Text);
+    }
+
+    [Fact]
     public void 大文字でマークを始め_Spaceでマーク範囲をSKK辞書優先で変換する()
     {
         var (_, midasi) = Type("Kanji");
