@@ -225,12 +225,31 @@ internal static class ImeSession
     /// <summary>SKK 方式でキーを 1 つ処理する (<see cref="SkkComposition"/>)。複数のスカラーの文字・補助面の文字は、未確定のものを確定してから通す。</summary>
     private static SessionResult PressSkk(ImeSessionState state, ImeEnv env, Meltype.Skk.SkkEngine skk, ImeKey key, int vk)
     {
-        if (key.Text is { Length: > 0 } || key.Ch >= 0x10000 || key.Ch != 0 && !Rune.IsValid(key.Ch)) return state.Skk.Commit(skk, env.Parts.Detector.Romaji, SkkLearns(state, env), consumed: false);
-        return state.Skk.Press(skk, env.Parts.Detector.Romaji, vk, key.Ch > 0 ? (char)key.Ch : null, key.Ctrl, key.Alt, key.Command, SkkLearns(state, env));
+        if (key.Text is { Length: > 0 } || key.Ch >= 0x10000 || key.Ch != 0 && !Rune.IsValid(key.Ch)) return state.Skk.Commit(SkkInput(state, env, skk), consumed: false);
+        return state.Skk.Press(SkkInput(state, env, skk), vk, key.Ch > 0 ? (char)key.Ch : null, key.Ctrl, key.Alt, key.Command);
     }
 
-    /// <summary>SKK で確定した候補を覚えるか (設定の学習と、学習を求めない入力欄)。</summary>
-    private static bool SkkLearns(ImeSessionState state, ImeEnv env) => env.App.LearningEnabled && !ImeFields.ForbidsLearning(state.Field);
+    /// <summary>
+    /// SKK 方式の入力に渡すもの。確定した候補を覚えるかは、設定の学習と学習を求めない入力欄で決める。
+    /// Zenzai の並び替え・Mozc の候補は、ほかの変換と同じく、答えを後から受け取れるフロントでは入力の持ち時間 (<see cref="CompositionEnv.InputBudget"/>) まで待つ。
+    /// </summary>
+    private static SkkEnv SkkInput(ImeSessionState state, ImeEnv env, Meltype.Skk.SkkEngine skk)
+    {
+        var settings = env.App;
+        var conversion = env.Parts.Conversion;
+        Deadline Wait() => env.Parts.LateResults() ? Deadline.After(env.Parts.Time, CompositionEnv.InputBudget) : Deadline.Unbounded;
+        var before = settings.SkkZenzaiRerank ? CodeLines.LineBefore(state, state.Field) : null;
+        return new SkkEnv(skk, env.Parts.Detector.Romaji, settings.LearningEnabled && !ImeFields.ForbidsLearning(state.Field))
+        {
+            Mozc = settings.SkkMozcFallback && conversion.HasCandidates ? reading => conversion.Candidates(reading, Wait()) : null,
+            Zenzai = settings.SkkZenzaiRerank && settings.UseZenzai ? reading => ZenzaiAnswer(conversion.Convert(reading, before, ConversionUse.Sentence, Wait())) : null,
+            RerankCount = settings.SkkZenzaiRerankCount,
+        };
+    }
+
+    /// <summary>変換の結果が Zenzai の答えなら、その文字列。Mozc だけの答え・答えが無ければ null (SKK の候補は辞書の順のままにする)。</summary>
+    private static string? ZenzaiAnswer(IReadOnlyList<ConversionClause>? clauses) =>
+        clauses is { Count: > 0 } && clauses.All(c => c.Zenzai) ? string.Concat(clauses.Select(c => c.Text)) : null;
 
     /// <summary>変換ボックスに入れずに、未確定の内容を確定してからアプリに通す文字 (複数のスカラーの文字・結合文字・補助面の文字) と不正な文字。ほかの文字なら null。</summary>
     private static SessionResult? PassesCharacter(ImeSessionState state, ImeEnv env, ImeKey key)
@@ -499,7 +518,7 @@ internal static class ImeSession
     /// <summary>フォーカスが外れたときなど。未確定の内容をそのまま確定する。</summary>
     public static SessionResult CommitPending(ImeSessionState state, ImeEnv env)
     {
-        if (state.Skk.Active && env.Parts.Skk is { } skk) return state.Skk.Commit(skk, env.Parts.Detector.Romaji, SkkLearns(state, env));
+        if (state.Skk.Active && env.Parts.Skk is { } skk) return state.Skk.Commit(SkkInput(state, env, skk));
         var result = Call(state, Env(state, env), c => CompositionController.CommitPending(state.Composition, c));
         CompositionController.ResetContext(state.Composition);
         return result;
@@ -534,7 +553,7 @@ internal static class ImeSession
 
     private static SessionResult CommitForPassThrough(ImeSessionState state, ImeEnv env, bool preserveLatinRaw, bool preserveText)
     {
-        if (state.Skk.Active && env.Parts.Skk is { } skk) return state.Skk.Commit(skk, env.Parts.Detector.Romaji, SkkLearns(state, env), consumed: false);
+        if (state.Skk.Active && env.Parts.Skk is { } skk) return state.Skk.Commit(SkkInput(state, env, skk), consumed: false);
         var result = Call(state, Env(state, env), c => CompositionController.CommitPending(state.Composition, c, consumed: false, preserveLatinRaw, preserveText));
         CompositionController.ResetContext(state.Composition);
         return result;

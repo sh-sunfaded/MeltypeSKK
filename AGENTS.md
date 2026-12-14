@@ -35,7 +35,7 @@
 
 `CompositionController` はイベントの入口だけを担当し、キー・変換・確定・表示を別の class に分離する。
 
-SKK 方式 (このフォーク MeltypeSKK で足したもの) は、設定「SKK: システム辞書」(`Settings.SkkSystemDictionary`) を指定したときだけ使う。辞書・送り仮名・数値変換・学習は `src/Meltype.Skk` (Core に依存しない。テストは `src/Meltype.Skk.Tests`)、▽ / ▼ のキー操作は Core の `src/Meltype.Core/Composition/SkkComposition.cs` が担当し、`ImeSession` が日本語の入力のキーをそこへ渡す。
+SKK 方式 (このフォーク MeltypeSKK で足したもの) は、設定「SKK: システム辞書」(`Settings.SkkSystemDictionary`) を指定したときだけ使う。辞書・送り仮名・数値変換・学習は `src/Meltype.Skk` (Core に依存しない。テストは `src/Meltype.Skk.Tests`)、▽ / ▼ のキー操作は Core の `src/Meltype.Core/Composition/SkkComposition.cs` が担当し、`ImeSession` が日本語の入力のキーをそこへ渡す。辞書登録 (再帰的辞書登録)・q (カタカナ)・l (英字) も `SkkComposition` にある。Zenzai による候補の並び替え (`Settings.SkkZenzaiRerank`) と Mozc 混在 (`Settings.SkkMozcFallback`) は既定でオフで、`ImeSession` が設定から `SkkEnv` に関数として渡す (Zenzai・Mozc を呼ぶのは上流の `ConversionService`)。
 
 ## 暗黙知
 
