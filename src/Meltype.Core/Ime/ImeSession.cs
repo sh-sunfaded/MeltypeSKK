@@ -211,8 +211,17 @@ internal static class ImeSession
             return PassThrough(state, env);
         }
         if (InputModes.HandleKey(state, env, key, vk, field, before) is { } mode) return mode;
-        // SKK 方式 (設定「SKK: システム辞書」) なら、日本語の入力はすべて SKK で受ける (変換ボックス・定型文・自動判定は使わない)
-        if (env.Parts.Skk is { } skk && !Direct(state) && settings.Enabled) return PressSkk(state, env, skk, key, vk);
+        // SKK マーカー (設定「SKK: システム辞書」) では、▽ の外の素の q を ひらがな⇄カタカナ の切替キーにする (SKK の q と同じ)
+        if (SkkKanaToggle(state, env, key, vk, settings) is { } kanaToggle) return kanaToggle;
+        // SKK マーカー (設定「SKK: システム辞書」): ▽/▼ の入力中か、▽ を始める大文字キーのときだけ SKK 側で受ける。
+        // マークしていない入力は Meltype の通常の入力 (変換ボックス・定型文・自動判定) がそのまま主役。
+        if (env.Parts.Skk is { } skk && !Direct(state) && settings.Enabled && (state.Skk.Active || StartsSkkMark(key)))
+        {
+            // ▽ を始めるときに Meltype の未確定があれば先に確定する (二重未確定を防ぐ)
+            var pending = !state.Skk.Active && CompositionController.IsComposing(state.Composition) ? CommitPending(state, env) : null;
+            var skkResult = PressSkk(state, env, skk, key, vk);
+            return pending is null ? skkResult : skkResult with { Commits = [.. pending.Commits, .. skkResult.Commits] };
+        }
         if (!IsComposing(state) && !key.Ctrl && !key.Alt && !key.Command && SnippetInput.Snippet(state, env, vk, key, field?.Before, settings, lastSnippet) is { } snippet) return snippet;
         if (PassesCharacter(state, env, key) is { } passed) return passed;
         var result = ComposeKey(state, env, vk, KeyPosition(vk, key, settings), key.Ch > 0 ? (char)key.Ch : null, key.Shift, key.Ctrl, key.Alt, key.Command, key.ReleaseFollows, keyField: field,
@@ -228,6 +237,20 @@ internal static class ImeSession
         if (key.Text is { Length: > 0 } || key.Ch >= 0x10000 || key.Ch != 0 && !Rune.IsValid(key.Ch)) return state.Skk.Commit(SkkInput(state, env, skk), consumed: false);
         return state.Skk.Press(SkkInput(state, env, skk), vk, key.Ch > 0 ? (char)key.Ch : null, key.Ctrl, key.Alt, key.Command);
     }
+
+    /// <summary>
+    /// SKK マーカー設定時の、マークなしの素の q (ひらがな⇄カタカナの切替)。q なら切替の結果、q でなければ null。
+    /// 未確定中は null を返してそのまま ComposeKey に回し、FormKeys の q で今の未確定の形を切り替える。
+    /// </summary>
+    private static SessionResult? SkkKanaToggle(ImeSessionState state, ImeEnv env, ImeKey key, int vk, Settings settings)
+    {
+        if (env.Parts.Skk == null || Direct(state) || !settings.Enabled || state.Skk.Active || vk != 'Q' || key is not { Ch: 'q', Ctrl: false, Alt: false, Command: false, Shift: false }) return null;
+        state.SkkKatakana = !state.SkkKatakana;
+        return IsComposing(state) ? null : Consumed;
+    }
+
+    /// <summary>▽ (見出し) を始めるキーか。大文字の英字 (Q は読みを打たずに ▽ だけを始める)。修飾キー付きは対象外。</summary>
+    private static bool StartsSkkMark(ImeKey key) => !key.Ctrl && !key.Alt && !key.Command && key.Ch is >= 'A' and <= 'Z';
 
     /// <summary>
     /// SKK 方式の入力に渡すもの。確定した候補を覚えるかは、設定の学習と学習を求めない入力欄で決める。
@@ -387,6 +410,8 @@ internal static class ImeSession
             Deadline = lateResults ? Deadline.Expired : Deadline.Unbounded,
             Time = env.Parts.Time,
             Shown = state.ShownView,
+            SkkKanaMode = state.SkkKatakana ? DisplayMode.Katakana : null,
+            SkkMarker = env.Parts.Skk != null,
             Context = () => CompositionContext.ContextOf(state.Composition, composition),
         };
         return composition;
