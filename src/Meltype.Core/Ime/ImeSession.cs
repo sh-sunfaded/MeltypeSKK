@@ -212,12 +212,7 @@ internal static class ImeSession
         }
         if (InputModes.HandleKey(state, env, key, vk, field, before) is { } mode) return mode;
         // SKK マーカー (設定「SKK: システム辞書」) では、▽ の外の素の q を ひらがな⇄カタカナ の切替キーにする (SKK の q と同じ)
-        if (env.Parts.Skk != null && !Direct(state) && settings.Enabled && !state.Skk.Active && vk == 'Q' && key is { Ch: 'q', Ctrl: false, Alt: false, Command: false, Shift: false })
-        {
-            state.SkkKatakana = !state.SkkKatakana;
-            if (!IsComposing(state)) return Consumed;
-            // 未確定中はそのまま下の ComposeKey へ (FormKeys の q で今の未確定の形を切り替える)
-        }
+        if (SkkKanaToggle(state, env, key, vk, settings) is { } kanaToggle) return kanaToggle;
         // SKK マーカー (設定「SKK: システム辞書」): ▽/▼ の入力中か、▽ を始める大文字キーのときだけ SKK 側で受ける。
         // マークしていない入力は Meltype の通常の入力 (変換ボックス・定型文・自動判定) がそのまま主役。
         if (env.Parts.Skk is { } skk && !Direct(state) && settings.Enabled && (state.Skk.Active || StartsSkkMark(key)))
@@ -241,6 +236,17 @@ internal static class ImeSession
     {
         if (key.Text is { Length: > 0 } || key.Ch >= 0x10000 || key.Ch != 0 && !Rune.IsValid(key.Ch)) return state.Skk.Commit(SkkInput(state, env, skk), consumed: false);
         return state.Skk.Press(SkkInput(state, env, skk), vk, key.Ch > 0 ? (char)key.Ch : null, key.Ctrl, key.Alt, key.Command);
+    }
+
+    /// <summary>
+    /// SKK マーカー設定時の、マークなしの素の q (ひらがな⇄カタカナの切替)。q なら切替の結果、q でなければ null。
+    /// 未確定中は null を返してそのまま ComposeKey に回し、FormKeys の q で今の未確定の形を切り替える。
+    /// </summary>
+    private static SessionResult? SkkKanaToggle(ImeSessionState state, ImeEnv env, ImeKey key, int vk, Settings settings)
+    {
+        if (env.Parts.Skk == null || Direct(state) || !settings.Enabled || state.Skk.Active || vk != 'Q' || key is not { Ch: 'q', Ctrl: false, Alt: false, Command: false, Shift: false }) return null;
+        state.SkkKatakana = !state.SkkKatakana;
+        return IsComposing(state) ? null : Consumed;
     }
 
     /// <summary>▽ (見出し) を始めるキーか。大文字の英字 (Q は読みを打たずに ▽ だけを始める)。修飾キー付きは対象外。</summary>
