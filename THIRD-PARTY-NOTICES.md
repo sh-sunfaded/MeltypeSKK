@@ -4,6 +4,15 @@ Meltype のソースコード (このリポジトリ) には、次のものを�
 
 - かな配列 (月配列 U9・花配列・NICOLA・中指NICOLA・TRON 配列) の表 (`dictionaries/tables/kana-layouts.txt`) と、ローマ字の表の AZIK (`dictionaries/tables/romaji-azik.txt`): [benizara](https://github.com/k-ayaki/benizara) の配列定義ファイルから取りました。MIT License (Copyright (c) 2018 綾木健一郎)
 
+## MeltypeSKK (このフォーク) について
+
+MeltypeSKK は [Meltype](https://github.com/yksr-melt/Meltype) のフォークで、SKK 方式のかな漢字変換を足したものです。ライセンスは Meltype と同じ GPL-3.0-or-later です。
+
+- 著作権: 上流から引き継いだファイルは Copyright (C) Meltype Contributors、フォークで足したファイルは Copyright (C) 2026 MeltypeSKK Contributors です (各ファイルの先頭に `SPDX-License-Identifier: GPL-3.0-or-later` と Copyright を書いています)。ライセンスの全文は `LICENSE` です。
+- ソースの公開: このリポジトリ (https://github.com/sh-sunfaded/MeltypeSKK) は public で、配布物に対応するソースはすべてここにあります。
+- [DDSKK](https://github.com/skk-dev/ddskk) (GPL-3.0-or-later。Copyright (C) 1988-1997 Masahiko Sato、Copyright (C) 1999-2020 SKK Development Team) に合わせたところ: キー操作 (▽・▼・送り仮名・x・Q・q・l・Ctrl+J・Ctrl+G)、再帰的な辞書登録、ユーザー辞書の書式と使用順、数値変換 `#0`〜`#4` (skk-num.el の書式)、記号をかなとして扱う既定の表。DDSKK のコードは写しておらず、C# で書き直したものです。
+- SKK 辞書のパーサー・数値変換・ユーザー辞書 (`src/Meltype.Skk/`) はフォークで書いたもので、GPL-3.0-or-later です。
+
 ## 配布用パッケージに同梱しているもの
 
 | 部品 | ライセンス | 同梱先 |
@@ -663,6 +672,19 @@ limitations under the License.
 `dictionaries/` の辞書 (日本語・英語の単語、固有名詞、同音異義語の候補、文脈の手がかり) は Meltype のために作成したもので、
 Meltype 本体と同じライセンス (GPL-3.0-or-later) です。
 固有名詞の辞書に含まれる製品名・会社名は各社の商標です。
+
+### SKK 辞書 (SKK 変換で使うもの。同梱しない)
+
+MeltypeSKK は SKK 変換のシステム辞書 (SKK-JISYO.L など) を**同梱していません**。ユーザーが [SKK 辞書の一覧](https://skk-dev.github.io/dict/) から入手し、設定の「SKK: システム辞書」でファイルを指定します。MeltypeSKK が辞書をダウンロードすることもありません。
+
+| 辞書 | ライセンス | 著作権 | 扱い |
+| --- | --- | --- | --- |
+| SKK-JISYO.L (https://github.com/skk-dev/dict) | GPL-2.0-or-later (MeltypeSKK では GPL-3.0-or-later で使う) | Copyright (C) 1988-1995, 1997, 1999-2014 Masahiko Sato、Hironobu Takahashi、Masahiro Doteguchi、Miki Inooka、Yukiyoshi Kameyama、Akihiko Sasaki、Dai Ando、Junichi Okukawa、Katsushi Sato and Nobuhiro Yamagishi、NAKAJIMA Mikio、MITA Yuusuke、SKK Development Team | 同梱しない。テスト用に一部の行だけを `src/Meltype.Skk.Tests/TestData/SKK-JISYO.L.subset` に写しています (元の著作権表示とライセンスの文はそのまま残しています) |
+| CC BY-SA などの辞書 (SKK-JISYO.edict など) | CC BY-SA など (GPL と組み合わせて配布できないもの) | 各辞書の表示のとおり | 同梱しない。ダウンロードの案内だけにします |
+
+`src/Meltype.Skk.Tests/TestData/SKK-JISYO.test` はフォークで書いたテスト用の辞書です (GPL-3.0-or-later)。`golden.txt` (ゴールデンテストの期待値) はフォークで書いたファイルですが、候補は SKK-JISYO.L の行から取っています (SKK-JISYO.L と同じ GPL-2.0-or-later の条件を満たし、GPL-3.0-or-later で配布します)。
+
+ユーザー辞書 (`skk-user-jisyo.txt`) はユーザーが変換して覚えたもので、配布物には含みません。
 
 ### Mozc-UT 辞書 (同梱しない。ユーザーが任意で用意するもの)
 

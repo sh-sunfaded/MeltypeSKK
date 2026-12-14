@@ -337,6 +337,18 @@ public sealed class Settings
      Description("SKK-JISYO.L などの SKK 辞書ファイルの場所。指定すると日本語の入力を SKK 方式 (▽ / ▼) にします。空なら使いません。変更は再起動後に反映します。")]
     public string SkkSystemDictionary { get; set; } = "";
 
+    [Category("変換"), DisplayName("SKK: Zenzai で候補を並び替える"),
+     Description("SKK 辞書の候補の上から「SKK: 並び替える候補の数」件のうち、Zenzai が入力欄の文脈で選んだものを先頭にします。Zenzai が使えないときや間に合わないときは辞書の順のままです。「Zenzai を使う」もオンにしてください。")]
+    public bool SkkZenzaiRerank { get; set; }
+
+    [Category("変換"), DisplayName("SKK: 並び替える候補の数"),
+     Description("「SKK: Zenzai で候補を並び替える」で、上から何件までを並び替えるか。")]
+    public int SkkZenzaiRerankCount { get; set; } = 10;
+
+    [Category("変換"), DisplayName("SKK: 辞書に無い読みを Mozc で変換"),
+     Description("SKK 辞書に無い読みだけ、Mozc の候補を出します。確定した候補は SKK のユーザー辞書で覚えます。")]
+    public bool SkkMozcFallback { get; set; }
+
     [Category("便利変換"), DisplayName("リアルタイム敬語変換"),
      Description("例: りょうかい → 承知いたしました")]
     public bool KeigoMode { get; set; }

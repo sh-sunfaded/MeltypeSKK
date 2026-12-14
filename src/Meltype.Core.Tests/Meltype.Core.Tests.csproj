@@ -17,4 +17,8 @@
     <Using Include="Microsoft.Extensions.Time.Testing" />
     <Using Include="Meltype.DevTools" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- SKK のゴールデンテストの辞書と期待値を、設定のオン・オフでも確かめる (SkkGoldenOptionsTests) -->
+    <None Include="..\Meltype.Skk.Tests\TestData\SKK-JISYO.L.subset;..\Meltype.Skk.Tests\TestData\golden.txt" LinkBase="TestData\Skk" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
