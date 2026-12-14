@@ -87,9 +87,9 @@ public sealed class SkkMarkerHybridTests : IDisposable
         Assert.True(q.Consumed);
         Assert.Empty(q.Commits);
 
-        var (_, kana) = Type("kana");
+        var (committed, kana) = Type("kana");
         Assert.Equal("カナ", kana.View!.Text);
-        Assert.Equal("", kana.Committed);
+        Assert.Equal("", committed);
     }
 
     [Fact]
