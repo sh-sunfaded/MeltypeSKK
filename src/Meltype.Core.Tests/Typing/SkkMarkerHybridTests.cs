@@ -81,7 +81,7 @@ public sealed class SkkMarkerHybridTests : IDisposable
     }
 
     [Fact]
-    public void 大文字で▽を始め_Spaceでマーク範囲をSKK辞書優先で変換する()
+    public void 大文字でマークを始め_Spaceでマーク範囲をSKK辞書優先で変換する()
     {
         var (_, midasi) = Type("Kanji");
         Assert.Equal("▽かんじ", midasi.View!.Text);
