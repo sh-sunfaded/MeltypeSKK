@@ -29,6 +29,9 @@ internal sealed record CompositionEnv(CompositionDetector Detector, ConversionSe
     /// <summary>SKK マーカー設定時に q で切り替えた、新しく始める未確定のかなの形 (null なら自動判定)。</summary>
     public DisplayMode? SkkKanaMode { get; init; }
 
+    /// <summary>SKK マーカーが有効か (SKK 辞書が設定されているか)。有効ならマークなしの q はかなの形の切替キー。</summary>
+    public bool SkkMarker { get; init; }
+
     /// <summary>前の出来事までに出した表示 (隠したら null)。表示を作り直さない出来事は、この表示を返す。持つのはホスト (<see cref="Ime.ImeSessionState.ShownView"/>)。</summary>
     public CompositionView? Shown { get; init; }
 
